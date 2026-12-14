@@ -5,6 +5,10 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
 
+    # Renamed from 0108_user_default_speaker_profile; databases that already
+    # applied the old name must not apply these operations a second time.
+    replaces = [('base', '0108_user_default_speaker_profile')]
+
     dependencies = [
         ('base', '0108_order_refund_batch'),
         ('base', '0109_queuedmail_is_system_notice'),
