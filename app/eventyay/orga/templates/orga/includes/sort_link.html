@@ -1,5 +1,0 @@
-{% comment %}
-  One sort caret for a table header. Expects `href`, `icon` ('up' or 'down'),
-  `label` (translated text), and `is_active` (boolean).
-{% endcomment %}
-<a href="{{ href }}" class="sort-link{% if is_active %} sort-active{% endif %}"{% if is_active %} aria-current="true"{% endif %} title="{{ label }}" aria-label="{{ label }}"><i class="fa fa-caret-{{ icon }}" aria-hidden="true"></i></a>
