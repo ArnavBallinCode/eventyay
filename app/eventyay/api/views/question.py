@@ -213,13 +213,21 @@ class AnswerViewSet(PretalxViewSetMixin, viewsets.ModelViewSet):
     }
 
     def get_queryset(self):
-        queryset = (
-            Answer.objects.filter(
-                question__in=questions_for_user(self.request, self.event, self.request.user)
+        queryset = Answer.objects.filter(
+            question__in=questions_for_user(self.request, self.event, self.request.user)
+        ).order_by("pk")
+        flex_params = {"expand", "expand[]", "fields", "fields[]", "omit", "omit[]"}
+        if self.action == "list" and flex_params.isdisjoint(self.request.query_params):
+            # The default representation only needs target codes and option IDs.
+            with scope(event=self.event):
+                options = AnswerOption.objects.only("pk")
+            return (
+                queryset.select_related("submission", "person")
+                .only("question", "answer", "other_answer", "answer_file", "review", "submission__code", "person__code")
+                .prefetch_related(Prefetch("options", queryset=options))
             )
-            .select_related("question", "question__event")
-            .order_by("pk")
-        )
+
+        queryset = queryset.select_related("question", "question__event")
         if self.check_expanded_fields("person"):
             with scope(event=self.event):
                 profile_qs = SpeakerProfile.objects.filter(event=self.event).select_related("user")
